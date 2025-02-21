@@ -74,35 +74,47 @@ class QuestionDelete(DeleteView):
 
 @require_http_methods(["POST"])
 def perform_question_submission(request, question_id):
+    print("New submission file received")
+    print("User:", request.user, "question_id:", question_id)
     if request.method == 'POST':
+        print("Method is POST")
         form = FileSubmissionForm(request.POST, request.FILES)
 
         if form.is_valid():
+            print("Form is valid")
             file = request.FILES['file']
+            print("File accessed from request")
 
-            #print("FILE:", file)
-            #print("User:", request.user)
-            question = get_object_or_404(Question, id=question_id)
-            file_data = file.read()
-            #print("Read:", file_data)
+            try:
+                #print("FILE:", file)
+                #print("User:", request.user)
+                question = get_object_or_404(Question, id=question_id) 
+                print("Question obtained from DB")
+                file_data = b"".join(chunk for chunk in file.chunks()) # file.read() # TRAVOU ALGUMAS VEZES COM DIFERENCA DE MESES
+                print("File data is correct")
+                #print("Read:", file_data)
 
-            # IMPORTANT: read loads the entire file in memory. A better
-            # approach would be to use f.chunks(), but then how to save
-            # the file into the db?
-            new_submission = Submission(
-                question=question,
-                student=request.user,
-                file=file_data,
-                file_name=file.name,
-                status=SubmissionStatus.WAITING_EVALUATION
-            )
-
-            new_submission.save()
-            print(f"Submission {new_submission.id} created!")
+                # IMPORTANT: read loads the entire file in memory. A better
+                # approach would be to use f.chunks(), but then how to save
+                # the file into the db?
+                new_submission = Submission(
+                    question=question,
+                    student=request.user,
+                    file=file_data,
+                    file_name=file.name,
+                    status=SubmissionStatus.WAITING_EVALUATION
+                )
+    
+                new_submission.save()
+                print(f"Submission {new_submission.id} created!")
+            except Exception as e:
+                print(f"Error saving submission: {e}")
 
             return redirect('question-detail', pk=question_id)
         else:
             print("FORM INVALID!")
+
+    print("Submission was not created for an unknown reason!! Returning an error!!") 
 
     return render(request, 'testr/error_page.html', {
         'error_msg': "You should not get here this way."
