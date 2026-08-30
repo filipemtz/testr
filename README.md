@@ -1,4 +1,5 @@
 
+
 # Testr
 
 Site for automatically evaluating programming exercises.
@@ -166,7 +167,7 @@ sudo -u postgres psql <databasename> < data_base_dump
 
 ## Information for Devs/Contributors
 
-- Permissions are used in ```testr/template/*_list.html```, ```testr/template/*_form.html```, and ```testr/template/*_detail.html``` to control which buttons/links each group can view.
+- Permissions are used in ```testr/templates/testr/*_list.html```, ```testr/templates/testr/*_form.html```, and ```testr/templates/testr/*_detail.html``` to control which buttons/links each group can view.
 
 - [Django documentation](https://docs.djangoproject.com/en/4.1/).
 
